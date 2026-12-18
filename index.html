@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2d">
+  <title>Private TV</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:Arial,sans-serif; background:#101b2d; color:#fff; }
+    header { padding:22px 18px; background:#172941; border-bottom:1px solid #29445c; display:flex; justify-content:space-between; align-items:center; }
+    .logo { font-size:25px; font-weight:bold; color:#42d6c5; }
+    .subtitle { color:#a9bdce; font-size:12px; }
+    main { padding:18px; max-width:900px; margin:auto; }
+    .welcome { padding:25px 20px; border-radius:18px; background:linear-gradient(135deg,#203e5c,#176c70); margin-bottom:22px; }
+    .welcome h1 { margin:0 0 10px; font-size:24px; }
+    .welcome p { color:#e1f4f3; margin:0; }
+    .section-title { margin:25px 0 14px; font-size:19px; }
+    .categories { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .category { background:#1b2c43; border:1px solid #304a63; padding:19px 10px; border-radius:14px; color:white; text-align:center; font-size:16px; cursor:pointer; }
+    .category:active { background:#176c70; }
+    .category span { display:block; font-size:27px; margin-bottom:9px; }
+    .tools { display:flex; gap:9px; margin:15px 0; }
+    input, select { width:100%; padding:13px; border-radius:10px; border:1px solid #40566d; background:#1b2c43; color:white; font-size:15px; }
+    .channel { background:#1b2c43; border:1px solid #304a63; border-radius:12px; padding:15px; margin-bottom:10px; }
+    .empty { color:#a9bdce; text-align:center; padding:25px 10px; border:1px dashed #40566d; border-radius:12px; }
+    footer { text-align:center; color:#91a6b8; padding:30px 10px; font-size:12px; }
+    button { font-family:inherit; }
+    @media(min-width:600px) { .categories { grid-template-columns:repeat(3,1fr); } }
+  </style>
+</head>
+<body>
+<header>
+  <div><div class="logo">PRIVATE TV</div><div class="subtitle">تەلەڤیزیۆنی تایبەتی</div></div>
+  <div>📺</div>
+</header>
+<main>
+  <section class="welcome">
+    <h1>بەخێربێیت بۆ Private TV</h1>
+    <p>هەموو کەناڵەکانت لە یەک شوێن بەڕێوە ببە.</p>
+  </section>
+  <h2 class="section-title">بەشەکان</h2>
+  <section class="categories">
+    <button class="category" onclick="showCategory('all')"><span>📡</span>هەموو کەناڵەکان</button>
+    <button class="category" onclick="showCategory('sports')"><span>⚽</span>وەرزش</button>
+    <button class="category" onclick="showCategory('movies')"><span>🎬</span>فیلم</button>
+    <button class="category" onclick="showCategory('series')"><span>📺</span>دراما و زنجیرە</button>
+    <button class="category" onclick="showCategory('radio')"><span>🎙️</span>ڕادیۆ</button>
+    <button class="category" onclick="showCategory('adult')"><span>🔒</span>بەشی +18</button>
+  </section>
+  <h2 class="section-title" id="listTitle">کەناڵەکان</h2>
+  <div class="tools"><input id="search" placeholder="گەڕان بە ناوی کەناڵ..." oninput="renderChannels()"></div>
+  <select id="country" onchange="renderChannels()"><option value="">هەموو وڵاتەکان</option></select>
+  <section id="channels"><div class="empty">هێشتا کەناڵێک زیاد نەکراوە.</div></section>
+</main>
+<footer>PRIVATE TV © 2026</footer>
+<script>
+  // Channel data and secure access will be connected in the next build step.
+  let channels = [];
+  let activeCategory = "all";
+  function showCategory(category) {
+    activeCategory = category;
+    const names = {all:"هەموو کەناڵەکان",sports:"کەناڵەکانی وەرزش",movies:"کەناڵەکانی فیلم",series:"دراما و زنجیرە",radio:"کەناڵەکانی ڕادیۆ",adult:"بەشی +18"};
+    document.getElementById("listTitle").textContent = names[category];
+    renderChannels();
+  }
+  function renderChannels() {
+    const search = document.getElementById("search").value.toLowerCase();
+    const country = document.getElementById("country").value;
+    const list = document.getElementById("channels");
+    const filtered = channels.filter(channel =>
+      (activeCategory === "all" || channel.category === activeCategory) &&
+      (!country || channel.country === country) &&
+      channel.name.toLowerCase().includes(search)
+    );
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">هیچ کەناڵێک لەم بەشەدا نییە.</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(channel => `
+      <div class="channel"><strong>${escapeHTML(channel.name)}</strong>
+      <div class="subtitle">${escapeHTML(channel.country || "")}</div></div>
+    `).join("");
+  }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  }
+</script>
+</body>
+</html>
